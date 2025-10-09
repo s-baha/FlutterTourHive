@@ -33,6 +33,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
         'surname': _surnameController.text.trim(),
         'email': _emailController.text.trim(),
         'createdAt': DateTime.now().toIso8601String(),
+        'friends' : {}
       });
 
       Navigator.pushReplacementNamed(context, '/home');

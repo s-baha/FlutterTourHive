@@ -1,8 +1,38 @@
+import 'package:first_project/widgets/includes_selector.dart';
+
 import '../models/tour.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_database/firebase_database.dart';
-import 'tour_card.dart';
+import 'tour/tour_card.dart';
+
+
+const Map<String, IconData> includesOptions = {
+  "Отель": Icons.hotel,
+  "Транспорт": Icons.directions_bus,
+  "Питание": Icons.restaurant,
+  "Фото": Icons.camera_alt,
+  "Гид": Icons.person,
+  "Экскурсии": Icons.map,
+  "Страховка": Icons.health_and_safety,
+  "Авиабилеты": Icons.flight,
+  "ЖД билеты": Icons.train,
+  "Морской круиз": Icons.directions_boat,
+  "Трансфер": Icons.local_taxi,
+  "Wi-Fi": Icons.wifi,
+  "Багаж": Icons.work,
+  "Развлечения": Icons.celebration,
+  "Билеты в музеи": Icons.museum,
+  "Парки": Icons.park,
+  "Спа": Icons.spa,
+  "Фитнес": Icons.fitness_center,
+  "Сувениры": Icons.shopping_bag,
+  "Фотосессия": Icons.photo_camera,
+  "Пляж": Icons.beach_access,
+  "Сноуборд": Icons.downhill_skiing,
+  "Кулинарный мастер-класс": Icons.restaurant_menu,
+  "Языковой гид": Icons.translate,
+};
 
 void openAddTourBottomSheet(BuildContext context, Function(TourCard) onAdd) {
   final TextEditingController countryController = TextEditingController();
@@ -21,13 +51,6 @@ void openAddTourBottomSheet(BuildContext context, Function(TourCard) onAdd) {
   int groupSize = 5;
   String selectedCurrency = "USD";
 
-  final Map<String, IconData> includesOptions = {
-    "Отель": Icons.hotel,
-    "Транспорт": Icons.directions_bus,
-    "Питание": Icons.restaurant,
-    "Фото": Icons.camera_alt,
-    "Гид": Icons.person,
-  };
 
   showModalBottomSheet(
     context: context,
@@ -44,7 +67,7 @@ void openAddTourBottomSheet(BuildContext context, Function(TourCard) onAdd) {
             ),
             child: SingleChildScrollView(
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
 
                   // 📝 Описание тура
@@ -125,18 +148,79 @@ void openAddTourBottomSheet(BuildContext context, Function(TourCard) onAdd) {
                   // 📅 Даты
                   ListTile(
                     leading: const Icon(Icons.date_range),
-                    title: Text(selectedRange == null
-                        ? "Выбрать даты тура"
-                        : "${selectedRange!.start.toLocal().toString().split(' ')[0]} — ${selectedRange!.end.toLocal().toString().split(' ')[0]}"),
+                    title: Text(
+                      selectedRange == null
+                          ? "Выбрать даты тура"
+                          : "${selectedRange!.start.toLocal().toString().split(' ')[0]} — ${selectedRange!.end.toLocal().toString().split(' ')[0]}",
+                    ),
                     onTap: () async {
-                      final picked = await showDateRangePicker(
+                      DateTime tempStart = DateTime.now();
+                      DateTime tempEnd = DateTime.now().add(const Duration(days: 1));
+
+                      // Выбор начальной даты
+                      await showDialog(
                         context: context,
-                        firstDate: DateTime.now(),
-                        lastDate: DateTime(2100),
+                        builder: (ctx) {
+                          return AlertDialog(
+                            title: const Text("Выберите дату начала"),
+                            content: SizedBox(
+                              height: 300,
+                              width: 350,
+                              child: CalendarDatePicker(
+                                initialDate: tempStart,
+                                firstDate: DateTime.now(),
+                                lastDate: DateTime(2100),
+                                onDateChanged: (date) => tempStart = date,
+                              ),
+                            ),
+                            actions: [
+                              TextButton(
+                                onPressed: () => Navigator.pop(ctx),
+                                child: const Text("Отмена"),
+                              ),
+                              TextButton(
+                                onPressed: () => Navigator.pop(ctx),
+                                child: const Text("Далее"),
+                              ),
+                            ],
+                          );
+                        },
                       );
-                      if (picked != null) {
-                        setState(() => selectedRange = picked);
-                      }
+
+                      // Выбор конечной даты
+                      await showDialog(
+                        context: context,
+                        builder: (ctx) {
+                          return AlertDialog(
+                            title: const Text("Выберите дату окончания"),
+                            content: SizedBox(
+                              height: 300,
+                              width: 350,
+                              child: CalendarDatePicker(
+                                initialDate: tempStart.add(const Duration(days: 1)),
+                                firstDate: tempStart,
+                                lastDate: DateTime(2100),
+                                onDateChanged: (date) => tempEnd = date,
+                              ),
+                            ),
+                            actions: [
+                              TextButton(
+                                onPressed: () => Navigator.pop(ctx),
+                                child: const Text("Отмена"),
+                              ),
+                              TextButton(
+                                onPressed: () {
+                                  setState(() {
+                                    selectedRange = DateTimeRange(start: tempStart, end: tempEnd);
+                                  });
+                                  Navigator.pop(ctx);
+                                },
+                                child: const Text("Выбрать"),
+                              ),
+                            ],
+                          );
+                        },
+                      );
                     },
                   ),
 
@@ -163,12 +247,20 @@ void openAddTourBottomSheet(BuildContext context, Function(TourCard) onAdd) {
                       IconButton(
                         icon: const Icon(Icons.add_location_alt),
                         onPressed: () async {
+                          if (selectedRange == null) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(content: Text("Сначала выберите даты тура")),
+                            );
+                            return;
+                          }
+
                           final pickedDate = await showDatePicker(
                             context: context,
-                            initialDate: DateTime.now(),
-                            firstDate: DateTime.now(),
-                            lastDate: DateTime(2100),
+                            initialDate: selectedRange!.start,
+                            firstDate: selectedRange!.start,
+                            lastDate: selectedRange!.end,
                           );
+
                           if (pickedDate != null &&
                               routeCityController.text.isNotEmpty) {
                             showDialog(
@@ -234,20 +326,63 @@ void openAddTourBottomSheet(BuildContext context, Function(TourCard) onAdd) {
                   ),
 
                   // ✅ Что включено
-                  Wrap(
-                    spacing: 8,
-                    children: includesOptions.keys.map((item) {
-                      return FilterChip(
-                        avatar: Icon(includesOptions[item]),
-                        label: Text(item),
-                        selected: includes.contains(item),
-                        onSelected: (sel) {
-                          setState(() {
-                            sel ? includes.add(item) : includes.remove(item);
-                          });
-                        },
-                      );
-                    }).toList(),
+                  SizedBox(
+                    height: 120, // под 2 ряда
+                    child: SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Column(
+                            children: [
+                              Wrap(
+                                spacing: 8,
+                                children: includesOptions.keys
+                                    .toList()
+                                    .asMap()
+                                    .entries
+                                    .where((entry) => entry.key % 2 == 0) // четные индексы → верхний ряд
+                                    .map((entry) {
+                                  final item = entry.value;
+                                  return FilterChip(
+                                    avatar: Icon(includesOptions[item], size: 18),
+                                    label: Text(item),
+                                    selected: includes.contains(item),
+                                    onSelected: (sel) {
+                                      setState(() {
+                                        sel ? includes.add(item) : includes.remove(item);
+                                      });
+                                    },
+                                  );
+                                }).toList(),
+                              ),
+                              const SizedBox(height: 8),
+                              Wrap(
+                                spacing: 8,
+                                children: includesOptions.keys
+                                    .toList()
+                                    .asMap()
+                                    .entries
+                                    .where((entry) => entry.key % 2 == 1) // нечетные индексы → нижний ряд
+                                    .map((entry) {
+                                  final item = entry.value;
+                                  return FilterChip(
+                                    avatar: Icon(includesOptions[item], size: 18),
+                                    label: Text(item),
+                                    selected: includes.contains(item),
+                                    onSelected: (sel) {
+                                      setState(() {
+                                        sel ? includes.add(item) : includes.remove(item);
+                                      });
+                                    },
+                                  );
+                                }).toList(),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
 
                   // 💵 Бюджет и валюта
@@ -264,7 +399,8 @@ void openAddTourBottomSheet(BuildContext context, Function(TourCard) onAdd) {
                       DropdownButton<String>(
                         value: selectedCurrency,
                         items: ["USD", "EUR", "KZT"]
-                            .map((c) => DropdownMenuItem(value: c, child: Text(c)))
+                            .map((c) =>
+                            DropdownMenuItem(value: c, child: Text(c)))
                             .toList(),
                         onChanged: (val) => setState(() => selectedCurrency = val!),
                       ),
@@ -274,44 +410,88 @@ void openAddTourBottomSheet(BuildContext context, Function(TourCard) onAdd) {
                   const SizedBox(height: 16),
                   ElevatedButton(
                     onPressed: () async {
+                      // 🛑 Функция для удобного показа диалога
+                      Future<void> showError(String message) async {
+                        await showDialog(
+                          context: context,
+                          builder: (ctx) => AlertDialog(
+                            title: const Text("Ошибка"),
+                            content: Text(message),
+                            actions: [
+                              TextButton(
+                                onPressed: () => Navigator.pop(ctx),
+                                child: const Text("OK"),
+                              ),
+                            ],
+                          ),
+                        );
+                      }
+
+                      // ✅ Проверка обязательных полей
+                      if (countries.isEmpty) {
+                        return showError("Укажите хотя бы одну страну");
+                      }
+                      if (cities.isEmpty) {
+                        return showError("Укажите хотя бы один город");
+                      }
+                      if (selectedRange == null) {
+                        return showError("Выберите даты тура");
+                      }
+                      if (groupSize < 1) {
+                        return showError("Размер группы должен быть больше 0");
+                      }
+                      if (includes.isEmpty) {
+                        return showError("Выберите, что включено в тур");
+                      }
+                      if (budgetController.text.trim().isEmpty) {
+                        return showError("Укажите бюджет тура");
+                      }
+
+                      // 🟢 Если все ок — сохраняем
                       final user = FirebaseAuth.instance.currentUser;
                       if (user == null) return;
 
-                      // получаем имя и фамилию гида из users/{uid}
                       final userRef = FirebaseDatabase.instance.ref("users/${user.uid}");
                       final userSnapshot = await userRef.get();
                       final guideName = userSnapshot.child("name").value ?? "Без имени";
                       final guideSurname = userSnapshot.child("surname").value ?? "";
 
-                      // создаём запись в tours
                       final ref = FirebaseDatabase.instance.ref("tours").push();
+                      final tourId = ref.key;
                       await ref.set({
                         "guideId": user.uid,
+                        "organizerId": user.uid,
                         "guideName": guideName,
                         "guideSurname": guideSurname,
                         "countries": countries,
                         "cities": cities,
                         "description": descriptionController.text,
-                        "rating": 0.0,
+                        "rating": 5.0,
                         "reviews": 0,
-                        "date": selectedRange == null
-                            ? ""
-                            : "${selectedRange!.start.toLocal().toString().split(' ')[0]} — ${selectedRange!.end.toLocal().toString().split(' ')[0]}",
+                        "date":
+                        "${selectedRange!.start.toLocal().toString().split(' ')[0]} — ${selectedRange!.end.toLocal().toString().split(' ')[0]}",
                         "budget": "${budgetController.text} $selectedCurrency",
-                        "group": "$groupSize человек",
+                        "group": groupSize,
+                        "requests": 0,
                         "places": placesController.text,
-                        "route": route.map((r) => {
+                        "route": route
+                            .map((r) => {
                           "city": r.city,
                           "date": r.date,
                           "description": r.description,
-                        }).toList(),
+                        })
+                            .toList(),
                         "includes": includes,
+                        "tourId": tourId
                       });
 
                       Navigator.pop(context);
                     },
                     child: const Text("Сохранить тур"),
                   ),
+
+                  const SizedBox(height: 56),
+
                 ],
               ),
             ),

@@ -1,7 +1,6 @@
 // TODO Implement this library.
 import 'package:flutter/material.dart';
 import '../../widgets/custom_text_field.dart';
-import 'register_screen.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 // ...
 class LoginScreen extends StatefulWidget {

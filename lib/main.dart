@@ -1,18 +1,35 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
+import 'firebase_options.dart';
 import 'routes/app_router.dart';
-import 'firebase_options.dart'; // создан FlutterFire CLI
-import 'screens/auth/login_screen.dart'; // путь к твоему экрану логина
-import 'screens/home/home_screen.dart';  // экран после входа
+import 'screens/auth/login_screen.dart';
+import 'screens/home/home_screen.dart';
+
+Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+
+  debugPrint("[Background] Title: ${message.notification?.title}");
+}
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 
-  // Инициализация Firebase
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
+  FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
+
+  final fcm = FirebaseMessaging.instance;
+  NotificationSettings settings = await fcm.requestPermission(
+    alert: true,
+    badge: true,
+    sound: true,
   );
+
+  debugPrint('Уведомления разрешены: ${settings.authorizationStatus}');
+
+  final token = await fcm.getToken();
+  debugPrint('📲 FCM Token: $token');
 
   runApp(const MyApp());
 }
@@ -26,7 +43,6 @@ class MyApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       title: "TourHive",
       onGenerateRoute: AppRouter.generateRoute,
-      // Проверяем статус пользователя и выбираем стартовый экран
       home: StreamBuilder<User?>(
         stream: FirebaseAuth.instance.authStateChanges(),
         builder: (context, snapshot) {
@@ -36,9 +52,9 @@ class MyApp extends StatelessWidget {
             );
           }
           if (snapshot.hasData) {
-            return const HomeScreen(); // если пользователь вошёл
+            return const HomeScreen();
           }
-          return const LoginScreen(); // если нет
+          return const LoginScreen();
         },
       ),
     );
