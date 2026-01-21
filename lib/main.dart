@@ -26,6 +26,7 @@ void main() async {
     sound: true,
   );
 
+
   debugPrint('Уведомления разрешены: ${settings.authorizationStatus}');
 
   final token = await fcm.getToken();
