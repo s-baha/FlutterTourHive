@@ -1,0 +1,173 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TourHive — Новый тур · Форма</title><style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-font-smoothing:antialiased}
+:root{
+  --honey:#F5A623;--honey-2:#FFB13D;--honey-dark:#C77E08;--honey-deep:#8F5B04;
+  --honey-bg:#FFF4DE;--amber-soft:#FFE9C4;
+  --bg:#FBF6ED;--card:#FFFFFF;--line:#F0E5D4;
+  --text:#33261A;--text-2:#95836F;--text-3:#B8A88F;
+  --green:#2F9E62;--green-bg:#E6F6ED;--green-tx:#1E7A45;
+  --red:#E0524C;--red-bg:#FDEBEA;--red-tx:#C2372F;
+  --r:20px;
+  --shadow:0 10px 30px rgba(70,48,20,.10);
+}
+body{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',Roboto,sans-serif;background:#161310;color:var(--text)}
+.ic{display:inline-flex;align-items:center;justify-content:center;flex:none}
+.ic svg{width:100%;height:100%}
+
+/* device */
+.device{width:416px;padding:12px;background:#0E0C0A;border-radius:60px;box-shadow:0 30px 70px rgba(0,0,0,.5),inset 0 0 0 2px #2A241E;flex:none}
+.phone{position:relative;width:392px;min-height:852px;background:var(--bg);border-radius:48px;overflow:hidden;display:flex;flex-direction:column}
+.phone.tall{height:auto}
+.island{position:absolute;top:12px;left:50%;transform:translateX(-50%);width:122px;height:34px;background:#0E0C0A;border-radius:20px;z-index:60}
+.sb{height:56px;display:flex;align-items:flex-end;justify-content:space-between;padding:0 34px 10px;font-weight:700;font-size:15px;color:var(--text);flex:none;position:relative;z-index:50}
+.sb .ic{gap:6px}
+.sb-r{display:flex;gap:7px;align-items:center}
+.content{flex:1;display:flex;flex-direction:column;gap:14px;padding:2px 22px 24px}
+.hi{height:24px;width:134px;margin:0 auto 10px;border-radius:20px;background:#0E0C0A}
+
+/* bottom nav */
+.bnav{flex:none;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:10px 18px 26px;display:flex;justify-content:space-between;align-items:center}
+.tab{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:10px;font-weight:600;color:var(--text-3);width:64px}
+.tab.on{color:var(--honey-dark)}
+.tab .ic{width:24px;height:24px}
+.fab{width:54px;height:54px;border-radius:18px;background:linear-gradient(135deg,var(--honey-2),var(--honey));display:flex;align-items:center;justify-content:center;color:#fff;box-shadow:0 8px 20px rgba(245,166,35,.45);margin-top:-26px}
+
+/* appbar */
+.appbar{display:flex;align-items:center;gap:12px;flex:none}
+.appbar h2{font-size:22px;font-weight:800;letter-spacing:-.3px;flex:1}
+.icobtn{width:40px;height:40px;border-radius:14px;background:var(--card);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--text)}
+.icobtn .ic{width:20px;height:20px}
+.icobtn.act{background:var(--text);color:#FFD98A;border-color:var(--text)}
+
+/* buttons */
+.btn{height:54px;border-radius:17px;display:flex;align-items:center;justify-content:center;gap:9px;font-size:16px;font-weight:700;flex:none}
+.btn.pri{background:linear-gradient(135deg,var(--honey-2),var(--honey));color:#fff;box-shadow:0 10px 24px rgba(245,166,35,.35)}
+.btn.dark{background:var(--text);color:#FFE9C4}
+.btn.ghost{background:var(--card);border:1.5px solid var(--line);color:var(--text)}
+.btn.gr{background:var(--green);color:#fff}
+.btn.rd{background:var(--red-bg);color:var(--red-tx)}
+.btn.sm{height:40px;padding:0 16px;font-size:13.5px;border-radius:12px}
+.tbtn{background:none;border:none;font-size:14px;font-weight:700;color:var(--honey-dark)}
+
+/* inputs */
+.field{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:12px 16px;display:flex;gap:12px;align-items:center}
+.field .ic{width:20px;height:20px;color:var(--text-3)}
+.field .fx{flex:1}
+.field label{display:block;font-size:11.5px;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:.6px;margin-bottom:3px}
+.field .val{font-size:15.5px;font-weight:600;color:var(--text)}
+.field .ph{font-size:15.5px;font-weight:500;color:var(--text-3)}
+.field.focus{border-color:var(--honey);box-shadow:0 0 0 3px rgba(245,166,35,.15)}
+.field.focus label{color:var(--honey-dark)}
+
+/* chips / tabs */
+.chips{display:flex;gap:8px;overflow:hidden;flex:none}
+.chip{height:36px;padding:0 15px;border-radius:12px;background:var(--card);border:1.5px solid var(--line);display:flex;align-items:center;font-size:13px;font-weight:700;color:var(--text-2);white-space:nowrap}
+.chip.on{background:var(--text);border-color:var(--text);color:#FFD98A}
+.tabs{display:flex;gap:6px;background:#F1E8D8;border-radius:14px;padding:4px;flex:none}
+.tabb{flex:1;height:36px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:700;color:var(--text-2)}
+.tabb.on{background:var(--card);color:var(--text);box-shadow:0 2px 8px rgba(70,48,20,.08)}
+
+/* badges */
+.badge{min-width:18px;height:18px;border-radius:9px;background:var(--red);color:#fff;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 5px}
+.pill{height:26px;padding:0 10px;border-radius:9px;font-size:11.5px;font-weight:800;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.pill.gr{background:var(--green-bg);color:var(--green-tx)}
+.pill.am{background:var(--honey-bg);color:var(--honey-deep)}
+.pill.rd{background:var(--red-bg);color:var(--red-tx)}
+.pill.gy{background:#F0EBE2;color:var(--text-2)}
+
+/* cards */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+.photo{border-radius:16px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.photo .em{font-size:52px;filter:drop-shadow(0 6px 10px rgba(0,0,0,.25))}
+.photo .heart-b{position:absolute;top:10px;right:10px;width:34px;height:34px;border-radius:12px;background:rgba(20,14,8,.35);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;color:#fff}
+.photo .heart-b .ic{width:17px;height:17px}
+.photo .dur{position:absolute;left:10px;bottom:10px;height:26px;padding:0 10px;border-radius:9px;background:rgba(20,14,8,.4);backdrop-filter:blur(6px);color:#fff;font-size:11.5px;font-weight:700;display:flex;align-items:center;gap:5px}
+.photo .dur .ic{width:13px;height:13px}
+
+/* avatar */
+.av{border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;flex:none;background:var(--amber-soft);color:var(--honey-deep)}
+.av.s{width:40px;height:40px;font-size:14px}
+.av.m{width:48px;height:48px;font-size:16px}
+.av.l{width:84px;height:84px;font-size:28px;border:3px solid #fff;box-shadow:0 8px 20px rgba(70,48,20,.18)}
+
+/* rows */
+.row{display:flex;align-items:center;gap:12px}
+.grow{flex:1;min-width:0}
+h3.t{font-size:16.5px;font-weight:800;letter-spacing:-.2px}
+.sub{font-size:12.5px;color:var(--text-2);font-weight:500}
+.sect{display:flex;align-items:center;justify-content:space-between;flex:none}
+.sect h3{font-size:17px;font-weight:800;letter-spacing:-.2px}
+.sect a{font-size:13px;font-weight:700;color:var(--honey-dark);text-decoration:none}
+
+/* timeline */
+.tline{position:relative;padding-left:24px;display:flex;flex-direction:column;gap:0}
+.tline:before{content:'';position:absolute;left:7px;top:10px;bottom:10px;width:2px;background:var(--amber-soft);border-radius:2px}
+.tstop{position:relative;padding:9px 0}
+.tstop .dot{position:absolute;left:-24px;top:13px;width:16px;height:16px;border-radius:50%;background:#fff;border:4px solid var(--honey)}
+.tstop:first-child .dot{border-color:var(--honey-dark)}
+.tstop .dur{font-size:11px;font-weight:700;color:var(--text-3);margin-top:1px}
+
+/* stats */
+.stats3{display:flex;gap:10px;flex:none}
+.stat{flex:1;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 10px;display:flex;flex-direction:column;align-items:center;gap:5px}
+.stat .ic{width:19px;height:19px;color:var(--honey-dark)}
+.stat b{font-size:14.5px;font-weight:800}
+.stat span{font-size:10.5px;font-weight:600;color:var(--text-2)}
+
+/* chat */
+.msg{max-width:75%;padding:11px 15px;border-radius:20px;font-size:14.5px;line-height:1.45;font-weight:500}
+.msg.in{background:var(--card);border:1px solid var(--line);border-bottom-left-radius:7px;align-self:flex-start}
+.msg.out{background:linear-gradient(135deg,var(--honey-2),var(--honey));color:#fff;border-bottom-right-radius:7px;align-self:flex-end}
+.day{align-self:center;font-size:11px;font-weight:700;color:var(--text-3);background:#F1E8D8;padding:5px 12px;border-radius:10px}
+
+/* gallery */
+.wrap{max-width:1760px;margin:0 auto;padding:48px 40px}
+.gtitle{font-family:inherit;color:#FFF4DE;font-size:30px;font-weight:800;letter-spacing:-.5px}
+.gsub{color:#9C8A75;font-size:14.5px;margin-top:8px;line-height:1.6}
+.tokens{display:flex;gap:12px;flex-wrap:wrap;margin:28px 0 8px}
+.tok{display:flex;align-items:center;gap:10px;background:#221D18;border:1px solid #342C22;border-radius:14px;padding:10px 16px;color:#D9CBB4;font-size:13px;font-weight:600}
+.tok i{width:22px;height:22px;border-radius:8px;display:block}
+.grid{display:flex;flex-wrap:wrap;gap:44px 36px;margin-top:36px}
+.item{display:flex;flex-direction:column;gap:14px}
+.cap{color:#C9B99F;font-size:14px;font-weight:700;text-align:center}
+.cap span{color:#7A6B56;font-weight:600}
+.center{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:40px 0}
+</style></head><body><div class="center"><div class="device"><div class="phone tall"><div class="island"></div><div class="sb"><span>9:41</span><span class="sb-r">
+<svg width="18" height="12" viewBox="0 0 18 12" fill="currentColor"><rect x="0" y="7" width="3" height="5" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="2.5" width="3" height="9.5" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
+<svg width="16" height="12" viewBox="0 0 16 12" fill="currentColor"><path d="M8 10.8 6 8.6a3 3 0 0 1 4 0l-2 2.2ZM8 6.2a6 6 0 0 0-4.3 1.8L2.2 6.5a8 8 0 0 1 11.6 0l-1.5 1.5A6 6 0 0 0 8 6.2ZM8 2a10 10 0 0 0-7.2 3L0 3.7a12 12 0 0 1 16 0l-.8 1.3A10 10 0 0 0 8 2Z"/></svg>
+<svg width="25" height="12" viewBox="0 0 25 12"><rect x="0.5" y="0.5" width="21" height="11" rx="3.5" fill="none" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="15" height="8" rx="2" fill="currentColor"/><path d="M23 4v4a2.2 2.2 0 0 0 0-4Z" fill="currentColor" opacity=".4"/></svg>
+</span></div><div class="content">
+<div class="appbar"><div class="icobtn"><span class="ic " style="width:20px;height:20px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></span></div><h2>Новый тур</h2><div class="icobtn"><span class="ic " style="width:undefinedpx;height:undefinedpx"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></span></div></div>
+<div class="card" style="padding:0;border-style:dashed;border-width:2px;background:rgba(255,255,255,.55)">
+<div style="padding:26px 0;display:flex;flex-direction:column;align-items:center;gap:8px">
+<span style="color:var(--honey-dark)"><span class="ic " style="width:30px;height:30px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 5h-3.2l-1.3-2H8.5L7.2 5H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2Z"/><circle cx="12" cy="12" r="3"/></svg></span></span>
+<span style="font-size:13.5px;font-weight:700;color:var(--text-2)">Добавить обложку тура</span>
+<span class="sub" style="font-size:11.5px">до 5 фото, первое — главное</span>
+</div></div>
+<div class="field focus"><span class="ic " style="width:undefinedpx;height:undefinedpx"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg></span><div class="fx"><label>Название</label><div class="val">Треккинг к озеру Кольсай</div></div></div>
+<div class="row" style="gap:12px">
+<div class="field grow"><span class="ic " style="width:undefinedpx;height:undefinedpx"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg></span><div class="fx"><label>Страна</label><div class="val">Казахстан</div></div></div>
+<div class="field grow"><span class="ic " style="width:undefinedpx;height:undefinedpx"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg></span><div class="fx"><label>Регион / город</label><div class="val">Алматинская обл.</div></div></div>
+</div>
+<div class="row" style="gap:12px">
+<div class="field grow"><span class="ic " style="width:undefinedpx;height:undefinedpx"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span><div class="fx"><label>Начало</label><div class="val">12.06.2026</div></div></div>
+<div class="field grow"><span class="ic " style="width:undefinedpx;height:undefinedpx"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span><div class="fx"><label>Конец</label><div class="val">14.06.2026</div></div></div>
+</div>
+<div class="row" style="gap:12px">
+<div class="field grow"><span class="ic " style="width:undefinedpx;height:undefinedpx"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg></span><div class="fx"><label>Бюджет, ₸/чел</label><div class="val">45 000</div></div></div>
+<div class="field grow"><span class="ic " style="width:undefinedpx;height:undefinedpx"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><div class="fx"><label>Размер группы</label><div class="val">8 человек</div></div></div>
+</div>
+<div class="sect"><h3>Маршрут</h3><a><span class="ic " style="width:14px;height:14px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg></span> Точка</a></div>
+<div class="card" style="padding:14px 16px">
+<div class="tline">
+<div class="tstop"><span class="dot"></span><h3 class="t" style="font-size:14px">Алматы</h3><div class="dur"><span class="ic " style="width:11px;height:11px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></span></div></div>
+<div class="tstop"><span class="dot"></span><h3 class="t" style="font-size:14px">Ущелье Сатты</h3><div class="dur"><span class="ic " style="width:11px;height:11px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></span></div></div>
+<div class="tstop"><span class="dot"></span><h3 class="t" style="font-size:14px">Озеро Кольсай-1</h3><div class="dur"><span class="ic " style="width:11px;height:11px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></span></div></div>
+</div></div>
+<div class="sect"><h3>Что включено</h3></div>
+<div class="row" style="gap:8px;flex-wrap:wrap">
+<span class="chip on" style="height:32px">✓ Трансфер</span><span class="chip on" style="height:32px">✓ Питание</span><span class="chip on" style="height:32px">✓ Гид</span>
+<span class="chip" style="height:32px">Снаряжение</span><span class="chip" style="height:32px">Страховка</span><span class="chip" style="height:32px">+ своё</span>
+</div>
+<div class="field" style="min-height:88px"><span class="ic " style="width:undefinedpx;height:undefinedpx"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg></span><div class="fx"><label>Описание</label><div class="ph">Расскажите, чем хорош ваш тур…</div></div></div>
+</div><div style="padding:14px 22px 30px;background:linear-gradient(to top,var(--bg) 55%,rgba(251,246,237,0));margin-top:-24px;position:relative"><div class="btn pri">Создать тур 🐝</div></div></div></div></div></body></html>

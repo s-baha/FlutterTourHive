@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import "dart:async";
+import "package:flutter/material.dart";
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
@@ -29,8 +30,13 @@ void main() async {
 
   debugPrint('Уведомления разрешены: ${settings.authorizationStatus}');
 
-  final token = await fcm.getToken();
-  debugPrint('📲 FCM Token: $token');
+  // Не блокируем запуск приложением на ожидании FCM-токена:
+  // на симуляторе (без APNs) getToken() может зависнуть навсегда.
+  unawaited(fcm.getToken().then((token) {
+    debugPrint('📲 FCM Token: $token');
+  }).catchError((e) {
+    debugPrint('📲 FCM Token error: $e');
+  }));
 
   runApp(const MyApp());
 }
